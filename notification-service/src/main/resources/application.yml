@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: notification-service
+  profiles:
+    active: dev
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  expiration: 86400000 # 24 hours
+
+server:
+  port: 8082
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:notificationdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+notification:
+  inventory-service:
+    url: http://localhost:8081
+  inventory-client:
+    username: superadmin
+    password: superadmin123
+  expiry-job:
+    cron: "*/10 * * * * *" # Every 10s for demo/testing
+
+---
+
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mysql://mysql-db:3306/notification_db?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: rootpassword
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+notification:
+  inventory-service:
+    url: http://inventory-service:8081
+  inventory-client:
+    username: superadmin
+    password: superadmin123
+  expiry-job:
+    cron: "0 0 0 * * *" # Run daily at midnight for submission
